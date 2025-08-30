@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据管理表格</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 10px;
+            background-color: #f5f5f5;
+            -webkit-text-size-adjust: 100%;
+        }
+        h1 {
+            font-size: 20px;
+            margin: 0 0 15px 0;
+            text-align: center;
+        }
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 12px;
+        }
+        th, td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #e3f2fd;
+            color: #1976d2;
+            font-weight: bold;
+            white-space: nowrap;
+            font-size: 14px;
+        }
+        th:first-child, td:first-child {
+            text-align: left;
+        }
+        th:nth-child(2), td:nth-child(2) {
+            text-align: center;
+        }
+        th:nth-child(3), td:nth-child(3) {
+            text-align: left;
+            padding-right: 15px;
+            padding-left: 20px;
+        }
+        th:nth-child(4), td:nth-child(4) {
+            text-align: left;
+        }
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        .btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            min-width: 44px;
+            min-height: 44px;
+            touch-action: manipulation;
+        }
+        .btn-add {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            font-size: 16px;
+            min-width: 80px;
+            min-height: 48px;
+        }
+        .btn-delete {
+            background-color: #f44336;
+            color: white;
+            padding: 12px 24px;
+            font-size: 16px;
+            min-width: 80px;
+            min-height: 48px;
+            white-space: nowrap;
+        }
+        .btn-delete-row {
+            background-color: #f44336;
+            color: white;
+            padding: 4px 8px;
+            font-size: 12px;
+            min-width: 35px;
+            min-height: 28px;
+            white-space: nowrap;
+        }
+        .btn:hover {
+            opacity: 0.8;
+        }
+        input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 100%;
+            box-sizing: border-box;
+            font-size: 13px;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 36px;
+        }
+        .stock-control {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            justify-content: center;
+            height: 100%;
+        }
+        .stock-input {
+            width: 60px !important;
+            text-align: center;
+            height: 36px;
+            padding: 4px 8px;
+        }
+        .btn-stock {
+            padding: 4px 8px;
+            font-size: 16px;
+            min-width: 36px;
+            min-height: 36px;
+            line-height: 1;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        .btn-stock-increase {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .btn-stock-decrease {
+            background-color: #f44336;
+            color: white;
+        }
+        .price-info {
+            background-color: #f0f0f0;
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            flex-wrap: wrap;
+            font-size: 13px;
+            font-weight: bold;
+            border-top: 2px solid #999;
+            border-bottom: 2px solid #999;
+        }
+        .price-info select {
+            width: 90px;
+            margin-left: 1px;
+            height: 28px;
+            padding: 2px 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+            background-color: white;
+        }
+        .price-info > span:first-child {
+            margin-right: -6px;
+        }
+        .date-info {
+            color: #1976d2;
+            font-size: 14px;
+            font-weight: bold;
+            order: -1;
+            padding: 4px 8px;
+            background-color: #e3f2fd;
+            border-radius: 4px;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .btn-settle {
+            background-color: #2196F3;
+            color: white;
+            padding: 12px 24px;
+            font-size: 16px;
+            min-width: 80px;
+            min-height: 48px;
+        }
+        .btn-clear {
+            background-color: #FF9800;
+            color: white;
+        }
+        .summary-row {
+            background-color: #f0f0f0;
+            font-weight: bold;
+            margin-top: 30px;
+        }
+        .summary-row td {
+            border-top: 2px solid #999;
+            padding: 15px 8px;
+            height: 28px;
+            vertical-align: middle;
+            width: 50px;
+        }
+        .summary-row td:first-child {
+            width: 60px;
+        }
+        .summary-row td:nth-child(4) {
+            width: 70px;
+        }
+        .summary-row input {
+            background-color: #f0f0f0;
+            font-weight: bold;
+            width: 70px;
+            height: 28px;
+            padding: 2px 8px;
+            border: none;
+            box-shadow: none;
+        }
+        /* 添加结算列高亮样式 */
+        td:nth-child(4) input {
+            background-color: #e3f2fd;
+            font-weight: bold;
+            color: #1976d2;
+            width: 110px;
+            text-align: left;
+        }
+        td:nth-child(3) input {
+            width: 110px;
+            text-align: left;
+        }
+        .cl-mark {
+            background-color: #fff3f3;
+            font-weight: bold;
+            position: relative;
+        }
+        .cl-mark::before {
+            content: "Hot";
+            position: absolute;
+            left: 8px;
+            top: 4px;
+            background-color: #f44336;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .cl-mark input {
+            background-color: #fff3f3;
+            padding-top: 20px;
+            padding-left: 8px;
+        }
+        @media screen and (max-width: 600px) {
+            body {
+                margin: 5px;
+            }
+            .container {
+                padding: 10px;
+            }
+            th, td {
+                padding: 4px;
+                font-size: 12px;
+            }
+            th {
+                font-size: 13px;
+            }
+            /* 调整姓名列宽度 */
+            th:first-child,
+            td:first-child {
+                min-width: 50px;
+            }
+            /* 调整皮肤数量列宽度 */
+            th:nth-child(2),
+            td:nth-child(2) {
+                min-width: 60px;
+            }
+            /* 调整皮肤金额列宽度 */
+            th:nth-child(3),
+            td:nth-child(3) {
+                padding-left: 15px;
+            }
+            /* 调整结算列宽度 */
+            th:nth-child(4),
+            td:nth-child(4) {
+                min-width: 60px;
+            }
+            /* 调整删除按钮列宽度 */
+            th:last-child,
+            td:last-child {
+                min-width: 45px;
+            }
+            /* 调整输入框宽度 */
+            td:first-child input {
+                width: 45px;
+            }
+            td:nth-child(3) input {
+                width: 55px;
+                text-align: left;
+            }
+            td:nth-child(4) input {
+                width: 55px;
+                background-color: #e3f2fd;
+                font-weight: bold;
+                color: #1976d2;
+            }
+            /* 调整皮肤数量控制区域 */
+            .stock-control {
+                gap: 2px;
+            }
+            .stock-input {
+                width: 25px !important;
+                padding: 1px 4px;
+                font-size: 12px;
+                height: 28px;
+            }
+            .btn-stock {
+                padding: 2px 4px;
+                font-size: 14px;
+                min-width: 28px;
+                min-height: 28px;
+                line-height: 1;
+                border-radius: 3px;
+            }
+            .btn {
+                padding: 1px 2px;
+                font-size: 11px;
+                min-width: 28px;
+                min-height: 28px;
+            }
+            .btn-add {
+                padding: 8px 16px;
+                font-size: 14px;
+                min-width: 60px;
+                min-height: 36px;
+            }
+            .btn-delete {
+                padding: 8px 16px;
+                font-size: 14px;
+                min-width: 60px;
+                min-height: 36px;
+            }
+            .price-info {
+                padding: 8px;
+                font-size: 12px;
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                gap: 4px;
+                flex-wrap: nowrap;
+            }
+            .price-info select {
+                width: 80px;
+                margin-left: 1px;
+            }
+            .price-info > span:first-child {
+                margin-right: -4px;
+            }
+            .date-info {
+                width: auto;
+                text-align: right;
+                order: 0;
+                white-space: nowrap;
+            }
+            .action-buttons {
+                gap: 4px;
+            }
+            .cl-mark::before {
+                padding: 1px 4px;
+                font-size: 10px;
+                left: 4px;
+                top: 2px;
+            }
+            .cl-mark input {
+                padding-top: 16px;
+                padding-left: 4px;
+            }
+            input {
+                font-size: 12px;
+                height: 28px;
+            }
+            td:nth-child(4) input {
+                background-color: #e3f2fd;
+                font-weight: bold;
+                color: #1976d2;
+            }
+            .btn-settle {
+                padding: 8px 16px;
+                font-size: 14px;
+                min-width: 60px;
+                min-height: 36px;
+            }
+            .btn-delete-row {
+                padding: 2px 4px;
+                font-size: 11px;
+                min-width: 30px;
+                min-height: 24px;
+            }
+            .date-info {
+                font-size: 12px;
+                padding: 2px 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>王者荣耀皮肤</h1>
+        <div class="price-info">
+            <span>1套皮肤价格</span>
+            <select id="unitPrice" onchange="handlePriceChange()">
+                <option value="200">200</option>
+                <option value="500" selected>500</option>
+                <option value="2000">2000</option>
+            </select>
+            <span class="date-info">日期信息</span>
+        </div>
+        <div class="action-buttons">
+            <button class="btn btn-settle" onclick="settleAndSort()">结算</button>
+            <div style="flex-grow: 1;"></div>
+            <button class="btn btn-add" onclick="addRow()">加人</button>
+            <button class="btn btn-delete" onclick="clearAllData()">清空</button>
+        </div>
+        <table id="dataTable">
+            <thead>
+                <tr>
+                    <th>姓名</th>
+                    <th>皮肤数量</th>
+                    <th>余额</th>
+                    <th>结算</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <tr>
+                    <td><input type="text" value="张三"></td>
+                    <td>
+                        <div class="stock-control">
+                            <button class="btn btn-stock btn-stock-decrease" onclick="changeStock(this, -1)">-</button>
+                            <input type="number" class="stock-input" value="1" min="0" onchange="calculateSettlement(this)">
+                            <button class="btn btn-stock btn-stock-increase" onclick="changeStock(this, 1)">+</button>
+                        </div>
+                    </td>
+                    <td><input type="number" value="0" onchange="calculateSettlement(this)"></td>
+                    <td><input type="number" value="0" readonly></td>
+                    <td><button class="btn btn-delete-row" onclick="deleteRow(this)">删除</button></td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr class="summary-row">
+                    <td>总计</td>
+                    <td></td>
+                    <td></td>
+                    <td><input type="number" id="totalSettlement" value="0" readonly></td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <script>
+        function addRow() {
+            const tbody = document.getElementById('tableBody');
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td><input type="text" value=""></td>
+                <td>
+                    <div class="stock-control">
+                        <button class="btn btn-stock btn-stock-decrease" onclick="changeStock(this, -1)">-</button>
+                        <input type="number" class="stock-input" value="1" min="0" onchange="calculateSettlement(this)">
+                        <button class="btn btn-stock btn-stock-increase" onclick="changeStock(this, 1)">+</button>
+                    </div>
+                </td>
+                <td><input type="number" value="0" onchange="calculateSettlement(this)"></td>
+                <td><input type="number" value="0" readonly></td>
+                <td><button class="btn btn-delete-row" onclick="deleteRow(this)">删除</button></td>
+            `;
+            tbody.appendChild(newRow);
+            saveData();
+        }
+
+        function deleteRow(button) {
+            const row = button.parentNode.parentNode;
+            row.parentNode.removeChild(row);
+            calculateTotal();
+            saveData();
+        }
+
+        function changeStock(button, delta) {
+            const stockInput = button.parentNode.querySelector('.stock-input');
+            let currentValue = parseInt(stockInput.value) || 0;
+            currentValue = Math.max(0, currentValue + delta);
+            stockInput.value = currentValue;
+            calculateSettlement(stockInput);
+            saveData();
+        }
+
+        function calculateSettlement(input) {
+            const row = input.closest('tr');
+            const stockInput = row.querySelector('.stock-input');
+            const gmvInput = row.querySelector('td:nth-child(3) input');
+            const settlementInput = row.querySelector('td:nth-child(4) input');
+            const unitPrice = parseFloat(document.getElementById('unitPrice').value) || 0;
+            
+            const stock = parseInt(stockInput.value) || 0;
+            const gmv = parseFloat(gmvInput.value) || 0;
+            
+            const settlement = gmv - (stock * unitPrice);
+            settlementInput.value = Math.round(settlement);
+            calculateTotal();
+            saveData();
+        }
+
+        function calculateTotal() {
+            const rows = document.querySelectorAll('#tableBody tr');
+            let total = 0;
+            rows.forEach(row => {
+                const settlementInput = row.querySelector('td:nth-child(4) input');
+                total += parseInt(settlementInput.value) || 0;
+            });
+            document.getElementById('totalSettlement').value = total;
+        }
+
+        // 监听价格变化
+        function handlePriceChange() {
+            const rows = document.querySelectorAll('#tableBody tr');
+            rows.forEach(row => {
+                const stockInput = row.querySelector('.stock-input');
+                calculateSettlement(stockInput);
+            });
+            saveData();
+        }
+
+        function settleAll() {
+            const rows = document.querySelectorAll('#tableBody tr');
+            rows.forEach(row => {
+                const stockInput = row.querySelector('.stock-input');
+                calculateSettlement(stockInput);
+            });
+        }
+
+        function settleAndSort() {
+            // 先结算所有行
+            settleAll();
+            
+            // 获取表格体
+            const tbody = document.getElementById('tableBody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            
+            // 移除所有CL标记
+            rows.forEach(row => {
+                const nameCell = row.querySelector('td:first-child');
+                nameCell.classList.remove('cl-mark');
+            });
+            
+            // 按结算金额排序
+            rows.sort((a, b) => {
+                const aSettlement = parseInt(a.querySelector('td:nth-child(4) input').value) || 0;
+                const bSettlement = parseInt(b.querySelector('td:nth-child(4) input').value) || 0;
+                return bSettlement - aSettlement;
+            });
+            
+            // 重新添加行到表格
+            rows.forEach((row, index) => {
+                if (index === 0) {
+                    // 给第一行添加CL标记
+                    const nameCell = row.querySelector('td:first-child');
+                    nameCell.classList.add('cl-mark');
+                }
+                tbody.appendChild(row);
+            });
+            
+            saveData();
+        }
+
+        function clearAllData() {
+            if (confirm('确定要清空所有数据吗？此操作不可恢复。')) {
+                const tbody = document.getElementById('tableBody');
+                tbody.innerHTML = `
+                    <tr>
+                        <td><input type="text" value=""></td>
+                        <td>
+                            <div class="stock-control">
+                                <button class="btn btn-stock btn-stock-decrease" onclick="changeStock(this, -1)">-</button>
+                                <input type="number" class="stock-input" value="1" min="0" onchange="calculateSettlement(this)">
+                                <button class="btn btn-stock btn-stock-increase" onclick="changeStock(this, 1)">+</button>
+                            </div>
+                        </td>
+                        <td><input type="number" value="0" onchange="calculateSettlement(this)"></td>
+                        <td><input type="number" value="0" readonly></td>
+                        <td><button class="btn btn-delete-row" onclick="deleteRow(this)">删除</button></td>
+                    </tr>
+                `;
+                calculateTotal();
+                saveData();
+            }
+        }
+
+        // 初始化时计算总和
+        calculateTotal();
+
+        // 保存数据到localStorage
+        function saveData() {
+            const data = {
+                unitPrice: document.getElementById('unitPrice').value,
+                rows: []
+            };
+            
+            const rows = document.querySelectorAll('#tableBody tr');
+            rows.forEach(row => {
+                const rowData = {
+                    name: row.querySelector('td:nth-child(1) input').value,
+                    stock: row.querySelector('.stock-input').value,
+                    gmv: row.querySelector('td:nth-child(3) input').value,
+                    settlement: row.querySelector('td:nth-child(4) input').value
+                };
+                data.rows.push(rowData);
+            });
+            
+            localStorage.setItem('tableData', JSON.stringify(data));
+        }
+
+        // 从localStorage加载数据
+        function loadData() {
+            const savedData = localStorage.getItem('tableData');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                
+                // 设置单件价格
+                document.getElementById('unitPrice').value = data.unitPrice;
+                
+                // 清空现有行
+                const tbody = document.getElementById('tableBody');
+                tbody.innerHTML = '';
+                
+                // 添加保存的行
+                data.rows.forEach(rowData => {
+                    const newRow = document.createElement('tr');
+                    newRow.innerHTML = `
+                        <td><input type="text" value="${rowData.name}" onchange="saveData()"></td>
+                        <td>
+                            <div class="stock-control">
+                                <button class="btn btn-stock btn-stock-decrease" onclick="changeStock(this, -1)">-</button>
+                                <input type="number" class="stock-input" value="${rowData.stock}" min="0" onchange="calculateSettlement(this)">
+                                <button class="btn btn-stock btn-stock-increase" onclick="changeStock(this, 1)">+</button>
+                            </div>
+                        </td>
+                        <td><input type="number" value="${rowData.gmv}" onchange="calculateSettlement(this)"></td>
+                        <td><input type="number" value="${rowData.settlement}" readonly></td>
+                        <td><button class="btn btn-delete-row" onclick="deleteRow(this)">删除</button></td>
+                    `;
+                    tbody.appendChild(newRow);
+                });
+                
+                calculateTotal();
+            }
+        }
+
+        // 页面加载时恢复数据
+        window.addEventListener('load', loadData);
+
+        // 更新日期显示
+        function updateDate() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const dateStr = `${year}年${month}月${day}日`;
+            document.querySelector('.date-info').textContent = dateStr;
+        }
+
+        // 页面加载时更新日期
+        window.addEventListener('load', updateDate);
+    </script>
+</body>
+</html> 
